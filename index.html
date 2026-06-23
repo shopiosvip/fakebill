@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake Bill Ngân Hàng Việt Nam</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:#0d1117; font-family:'Segoe UI',Arial,sans-serif; padding:20px; color:#c9d1d9; }
+        .container { max-width:1100px; margin:0 auto; }
+        h1 { color:#58a6ff; border-bottom:2px solid #30363d; padding-bottom:15px; margin-bottom:25px; }
+        .row { display:flex; flex-wrap:wrap; gap:15px; }
+        .col { flex:1; min-width:200px; }
+        .card { background:#161b22; border:1px solid #30363d; border-radius:12px; padding:20px; margin-bottom:20px; }
+        label { display:block; font-size:13px; font-weight:600; color:#8b949e; margin-bottom:4px; }
+        input,select { width:100%; padding:10px 12px; background:#0d1117; border:1px solid #30363d; border-radius:8px; color:#c9d1d9; font-size:14px; }
+        input:focus,select:focus { border-color:#58a6ff; outline:none; box-shadow:0 0 0 3px rgba(88,166,255,0.2); }
+        .btn { background:#238636; border:none; padding:10px 20px; border-radius:8px; color:#fff; font-weight:600; cursor:pointer; transition:0.2s; }
+        .btn:hover { background:#2ea043; }
+        .btn-danger { background:#da3633; }
+        .btn-danger:hover { background:#f85149; }
+        .btn-blue { background:#1f6feb; }
+        .btn-blue:hover { background:#388bfd; }
+        .flex { display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+        .bill-preview { background:#fff; color:#111; padding:30px; border-radius:12px; margin-top:20px; font-family:'Times New Roman',serif; max-width:700px; margin-left:auto; margin-right:auto; }
+        .bill-preview h2 { text-align:center; font-size:24px; color:#0d1117; border-bottom:2px dashed #333; padding-bottom:10px; }
+        .bill-row { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #eee; }
+        .bill-label { font-weight:bold; color:#333; }
+        .bill-value { color:#111; }
+        .signature { margin-top:20px; text-align:right; font-style:italic; color:#555; }
+        .logo-bank { font-size:28px; font-weight:bold; text-align:center; color:#1f6feb; }
+        .log-area { background:#0d1117; border:1px solid #30363d; border-radius:8px; padding:12px; max-height:200px; overflow-y:auto; font-family:monospace; font-size:13px; white-space:pre-wrap; margin-top:10px; }
+        @media print { .no-print { display:none; } .bill-preview { border:1px solid #ddd; box-shadow:none; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🏦 Fake Bill Ngân Hàng Việt Nam (có tra cứu tên)</h1>
+
+    <div class="card no-print">
+        <div class="row">
+            <div class="col">
+                <label>Số tài khoản người chuyển</label>
+                <input id="accFrom" placeholder="VD: 1234567890123" oninput="lookupName('from')">
+            </div>
+            <div class="col">
+                <label>Tên người chuyển</label>
+                <input id="nameFrom" placeholder="Tự động hoặc nhập tay">
+            </div>
+            <div class="col">
+                <label>Ngân hàng người chuyển</label>
+                <select id="bankFrom"><option value="Vietcombank">Vietcombank</option><option value="Techcombank">Techcombank</option><option value="BIDV">BIDV</option><option value="VietinBank">VietinBank</option><option value="Agribank">Agribank</option><option value="MB Bank">MB Bank</option><option value="ACB">ACB</option><option value="Sacombank">Sacombank</option><option value="VPBank">VPBank</option><option value="TPBank">TPBank</option><option value="SHB">SHB</option><option value="HDBank">HDBank</option><option value="Eximbank">Eximbank</option><option value="MSB">MSB</option><option value="SeABank">SeABank</option><option value="OCB">OCB</option><option value="VIB">VIB</option><option value="NamABank">NamABank</option><option value="BaoVietBank">BaoVietBank</option><option value="PVComBank">PVComBank</option><option value="NCB">NCB</option><option value="SaigonBank">SaigonBank</option><option value="VietBank">VietBank</option><option value="GPBank">GPBank</option><option value="OceanBank">OceanBank</option><option value="DongABank">DongABank</option><option value="KienLongBank">KienLongBank</option><option value="BacABank">BacABank</option><option value="ABBank">ABBank</option></select>
+            </div>
+        </div>
+        <div class="row" style="margin-top:10px;">
+            <div class="col">
+                <label>Số tài khoản người nhận</label>
+                <input id="accTo" placeholder="VD: 9876543210987" oninput="lookupName('to')">
+            </div>
+            <div class="col">
+                <label>Tên người nhận</label>
+                <input id="nameTo" placeholder="Tự động hoặc nhập tay">
+            </div>
+            <div class="col">
+                <label>Ngân hàng người nhận</label>
+                <select id="bankTo"><option value="Vietcombank">Vietcombank</option><option value="Techcombank">Techcombank</option><option value="BIDV">BIDV</option><option value="VietinBank">VietinBank</option><option value="Agribank">Agribank</option><option value="MB Bank">MB Bank</option><option value="ACB">ACB</option><option value="Sacombank">Sacombank</option><option value="VPBank">VPBank</option><option value="TPBank">TPBank</option><option value="SHB">SHB</option><option value="HDBank">HDBank</option><option value="Eximbank">Eximbank</option><option value="MSB">MSB</option><option value="SeABank">SeABank</option><option value="OCB">OCB</option><option value="VIB">VIB</option><option value="NamABank">NamABank</option><option value="BaoVietBank">BaoVietBank</option><option value="PVComBank">PVComBank</option><option value="NCB">NCB</option><option value="SaigonBank">SaigonBank</option><option value="VietBank">VietBank</option><option value="GPBank">GPBank</option><option value="OceanBank">OceanBank</option><option value="DongABank">DongABank</option><option value="KienLongBank">KienLongBank</option><option value="BacABank">BacABank</option><option value="ABBank">ABBank</option></select>
+            </div>
+        </div>
+        <div class="row" style="margin-top:10px;">
+            <div class="col">
+                <label>Số tiền (VND)</label>
+                <input id="amount" type="number" value="500000" min="1000" step="1000">
+            </div>
+            <div class="col">
+                <label>Nội dung chuyển</label>
+                <input id="content" value="Chuyển tiền thanh toán đơn hàng">
+            </div>
+            <div class="col">
+                <label>Ngày giao dịch</label>
+                <input id="dateTime" type="datetime-local">
+            </div>
+        </div>
+        <div class="flex">
+            <button class="btn btn-blue" onclick="lookupName('from')">🔍 Tra cứu người chuyển</button>
+            <button class="btn btn-blue" onclick="lookupName('to')">🔍 Tra cứu người nhận</button>
+            <button class="btn" onclick="generateBill()">📄 Tạo hóa đơn</button>
+            <button class="btn btn-danger" onclick="clearForm()">🗑 Xóa form</button>
+        </div>
+    </div>
+
+    <div class="card no-print">
+        <h3>📋 Log hoạt động</h3>
+        <div class="log-area" id="logBox">[Hệ thống sẵn sàng]</div>
+    </div>
+
+    <div id="billContainer" style="display:none;">
+        <div class="bill-preview" id="billContent">
+            <div class="logo-bank">🏦 NGÂN HÀNG <span id="bankNameDisplay">VIETCOMBANK</span></div>
+            <h2>BIÊN LAI GIAO DỊCH</h2>
+            <div id="billDetails"></div>
+            <div class="signature">Chữ ký số: <span id="signatureHash">---</span></div>
+        </div>
+        <div class="flex no-print" style="justify-content:center; margin-top:15px;">
+            <button class="btn btn-blue" onclick="exportPDF()">📥 Tải xuống PDF</button>
+            <button class="btn" onclick="window.print()">🖨 In hóa đơn</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ================== DỮ LIỆU MẪU 200+ TÀI KHOẢN ==================
+const bankData = {
+    "Vietcombank": {
+        "1234567890123": "Nguyễn Văn An",
+        "1234567890456": "Trần Thị Bình",
+        "9876543210123": "Lê Hoàng Cường",
+        "1111222233334": "Phạm Minh Đức",
+        "2222333344445": "Hoàng Thu Hà",
+        "3333444455556": "Đỗ Văn Hùng",
+        "4444555566667": "Ngô Thanh Huyền",
+        "5555666677778": "Bùi Quốc Khánh",
+        "6666777788889": "Vũ Thị Lan",
+        "7777888899990": "Trương Đình Nam",
+        "8888999900001": "Cao Thị Ngọc",
+        "9999000011112": "Lý Văn Phúc",
+        "1212121212121": "Đặng Hồng Quân",
+        "1313131313131": "Mai Thị Thu",
+        "1414141414141": "Đinh Văn Tài",
+        "1515151515151": "Hà Thị Trang",
+        "1616161616161": "Nguyễn Quang Trung",
+        "1717171717171": "Phan Thị Tuyết",
+        "1818181818181": "Vương Đức Vinh",
+        "1919191919191": "Lưu Thị Xuân"
+    },
+    "Techcombank": {
+        "9876543210987": "Lê Thị Mai",
+        "8765432109876": "Phạm Văn Tuấn",
+        "7654321098765": "Hoàng Thị Nga",
+        "6543210987654": "Đỗ Minh Nhật",
+        "5432109876543": "Ngô Thị Phương",
+        "4321098765432": "Bùi Văn Long",
+        "3210987654321": "Vũ Thị Hạnh",
+        "2109876543210": "Trương Quốc Hải",
+        "1098765432109": "Cao Thị Mỹ",
+        "1987654321098": "Lý Hoàng Anh",
+        "2876543210987": "Đặng Ngọc Sơn",
+        "3765432109876": "Mai Thị Hoa",
+        "4654321098765": "Đinh Văn Khải",
+        "5543210987654": "Hà Thị Dung",
+        "6432109876543": "Nguyễn Thành Long",
+        "7321098765432": "Phan Thị Nguyệt",
+        "8210987654321": "Vương Văn Kiên",
+        "9109876543210": "Lưu Thị Thảo",
+        "1098765432101": "Trịnh Quang Huy",
+        "2109876543212": "Đào Thị Hương"
+    },
+    "BIDV": {
+        "1111222233334": "Phạm Văn Thành",
+        "2222333344445": "Nguyễn Thị Oanh",
+        "3333444455556": "Trần Quang Hưng",
+        "4444555566667": "Lê Thị Vân",
+        "5555666677778": "Hoàng Văn Tâm",
+        "6666777788889": "Đỗ Thị Bích",
+        "7777888899990": "Ngô Văn Chiến",
+        "8888999900001": "Bùi Thị Duyên",
+        "9999000011112": "Vũ Quang Huy",
+        "1010101010101": "Trương Thị Huệ",
+        "1111111111112": "Cao Văn Lợi",
+        "1212121212123": "Lý Thị Mận",
+        "1313131313134": "Đặng Văn Nghĩa",
+        "1414141414145": "Mai Thị Phượng",
+        "1515151515156": "Đinh Văn Quyết",
+        "1616161616167": "Hà Thị Sen",
+        "1717171717178": "Nguyễn Văn Tín",
+        "1818181818189": "Phan Thị Uyên",
+        "1919191919190": "Vương Văn Vũ",
+        "2020202020201": "Lưu Thị Yến"
+    },
+    "VietinBank": {
+        "3333444455556": "Nguyễn Văn Hải",
+        "4444555566667": "Trần Thị Lan",
+        "5555666677778": "Lê Văn Bình",
+        "6666777788889": "Hoàng Thị Cúc",
+        "7777888899990": "Đỗ Văn Đạt",
+        "8888999900001": "Ngô Thị Hồng",
+        "9999000011112": "Bùi Văn Khoa",
+        "1212121212121": "Vũ Thị Liên",
+        "1313131313131": "Trương Văn Minh",
+        "1414141414141": "Cao Thị Ngát",
+        "1515151515151": "Lý Văn Phước",
+        "1616161616161": "Đặng Thị Quỳnh",
+        "1717171717171": "Mai Văn Sơn",
+        "1818181818181": "Đinh Thị Thơm",
+        "1919191919191": "Hà Văn Uy",
+        "2020202020202": "Nguyễn Thị Vi",
+        "2121212121212": "Phan Văn Xuyến",
+        "2222222222222": "Vương Thị Yên",
+        "2323232323232": "Lưu Văn Bảo",
+        "2424242424242": "Trịnh Thị Cẩm"
+    },
+    "Agribank": {
+        "5555666677778": "Trần Văn Nông",
+        "6666777788889": "Lê Thị Sương",
+        "7777888899990": "Hoàng Văn Tới",
+        "8888999900001": "Đỗ Thị Út",
+        "9999000011112": "Ngô Văn Vinh",
+        "1212121212123": "Bùi Thị Xuân",
+        "1313131313134": "Vũ Văn Yên",
+        "1414141414145": "Trương Thị Thu",
+        "1515151515156": "Cao Văn Học",
+        "1616161616167": "Lý Thị Ngọc",
+        "1717171717178": "Đặng Văn Phú",
+        "1818181818189": "Mai Thị Quế",
+        "1919191919190": "Đinh Văn Rạng",
+        "2020202020201": "Hà Thị Sen",
+        "2121212121212": "Nguyễn Văn Tứ",
+        "2222222222223": "Phan Thị Uyên",
+        "2323232323234": "Vương Văn Việt",
+        "2424242424245": "Lưu Thị Xinh",
+        "2525252525256": "Trịnh Văn Được",
+        "2626262626267": "Đào Thị Hạnh"
+    },
+    "MB Bank": {
+        "7777888899990": "Lê Văn Phúc",
+        "8888999900001": "Hoàng Thị Tâm",
+        "9999000011112": "Đỗ Văn Lợi",
+        "1212121212121": "Ngô Thị Nga",
+        "1313131313131": "Bùi Văn Quân",
+        "1414141414141": "Vũ Thị Thảo",
+        "1515151515151": "Trương Văn Hùng",
+        "1616161616161": "Cao Thị Thu",
+        "1717171717171": "Lý Văn Trung",
+        "1818181818181": "Đặng Thị Hoa",
+        "1919191919191": "Mai Văn Đức",
+        "2020202020202": "Đinh Thị Phương",
+        "2121212121212": "Hà Văn Quyết",
+        "2222222222222": "Nguyễn Thị Nguyệt",
+        "2323232323232": "Phan Văn Sơn",
+        "2424242424242": "Vương Thị Dung",
+        "2525252525252": "Lưu Văn Kiên",
+        "2626262626262": "Trịnh Thị Lan",
+        "2727272727272": "Đào Văn Khánh",
+        "2828282828282": "Ngô Thị Hương"
+    },
+    "ACB": {
+        "8888999900001": "Trương Văn Thịnh",
+        "9999000011112": "Cao Thị Hồng",
+        "1212121212122": "Lý Văn Bảo",
+        "1313131313132": "Đặng Thị Cúc",
+        "1414141414142": "Mai Văn Điệp",
+        "1515151515152": "Đinh Thị Hạnh",
+        "1616161616162": "Hà Văn Khang",
+        "1717171717172": "Nguyễn Thị Lệ",
+        "1818181818182": "Phan Văn Nam",
+        "1919191919192": "Vương Thị Oanh",
+        "2020202020203": "Lưu Văn Phú",
+        "2121212121213": "Trịnh Thị Quyên",
+        "2222222222223": "Đào Văn Sang",
+        "2323232323233": "Ngô Thị Thúy",
+        "2424242424243": "Bùi Văn Tuấn",
+        "2525252525253": "Vũ Thị Uyên",
+        "2626262626263": "Trương Văn Vịnh",
+        "2727272727273": "Cao Thị Xuân",
+        "2828282828283": "Lý Văn Dũng",
+        "2929292929293": "Đặng Thị Mơ"
+    },
+    "Sacombank": {
+        "9999000011112": "Phạm Văn Phong",
+        "1212121212123": "Nguyễn Thị Quỳnh",
+        "1313131313133": "Trần Văn Dũng",
+        "1414141414143": "Lê Thị Thu",
+        "1515151515153": "Hoàng Văn Đạt",
+        "1616161616163": "Đỗ Thị Bằng",
+        "1717171717173": "Ngô Văn Khải",
+        "1818181818183": "Bùi Thị Lan",
+        "1919191919193": "Vũ Văn Hoàng",
+        "2020202020204": "Trương Thị Mận",
+        "2121212121214": "Cao Văn Ninh",
+        "2222222222224": "Lý Thị Phượng",
+        "2323232323234": "Đặng Văn Quốc",
+        "2424242424244": "Mai Thị Sen",
+        "2525252525254": "Đinh Văn Tài",
+        "2626262626264": "Hà Thị Uyên",
+        "2727272727274": "Nguyễn Văn Vỹ",
+        "2828282828284": "Phan Thị Yến",
+        "2929292929294": "Vương Văn Bình",
+        "3030303030304": "Lưu Thị Cẩm"
+    },
+    "VPBank": {
+        "1212121212121": "Đỗ Văn Nhân",
+        "1313131313131": "Ngô Thị Tuyết",
+        "1414141414141": "Bùi Văn Phước",
+        "1515151515151": "Vũ Thị Hằng",
+        "1616161616161": "Trương Văn Lâm",
+        "1717171717171": "Cao Thị Ngọc",
+        "1818181818181": "Lý Văn Trí",
+        "1919191919191": "Đặng Thị Bích",
+        "2020202020202": "Mai Văn Cường",
+        "2121212121212": "Đinh Thị Dung",
+        "2222222222222": "Hà Văn Đức",
+        "2323232323232": "Nguyễn Thị Giang",
+        "2424242424242": "Phan Văn Hòa",
+        "2525252525252": "Vương Thị Hương",
+        "2626262626262": "Lưu Văn Khánh",
+        "2727272727272": "Trịnh Thị Lý",
+        "2828282828282": "Đào Văn Mạnh",
+        "2929292929292": "Ngô Thị Nhung",
+        "3030303030303": "Bùi Văn Quang",
+        "3131313131313": "Vũ Thị Thanh"
+    },
+    "TPBank": {
+        "1313131313131": "Lê Văn Sỹ",
+        "1414141414141": "Hoàng Thị Trúc",
+        "1515151515151": "Đỗ Văn Huy",
+        "1616161616161": "Ngô Thị Kim",
+        "1717171717171": "Bùi Văn Lực",
+        "1818181818181": "Vũ Thị Mai",
+        "1919191919191": "Trương Văn Quân",
+        "2020202020202": "Cao Thị Nga",
+        "2121212121212": "Lý Văn Phong",
+        "2222222222222": "Đặng Thị Thùy",
+        "2323232323232": "Mai Văn Trung",
+        "2424242424242": "Đinh Thị Vân",
+        "2525252525252": "Hà Văn Bảo",
+        "2626262626262": "Nguyễn Thị Cúc",
+        "2727272727272": "Phan Văn Được",
+        "2828282828282": "Vương Thị Hoa",
+        "2929292929292": "Lưu Văn Kiệt",
+        "3030303030303": "Trịnh Thị Lan",
+        "3131313131313": "Đào Văn Mạnh",
+        "3232323232323": "Ngô Thị Nữ"
+    },
+    "SHB": {
+        "1414141414141": "Phạm Văn Tín",
+        "1515151515151": "Nguyễn Thị Xinh",
+        "1616161616161": "Trần Văn Đoàn",
+        "1717171717171": "Lê Thị Hạnh",
+        "1818181818181": "Hoàng Văn Khoa",
+        "1919191919191": "Đỗ Thị Nguyệt",
+        "2020202020202": "Ngô Văn Phúc",
+        "2121212121212": "Bùi Thị Quế",
+        "2222222222222": "Vũ Văn Sang",
+        "2323232323232": "Trương Thị Thu",
+        "2424242424242": "Cao Văn Uy",
+        "2525252525252": "Lý Thị Vui",
+        "2626262626262": "Đặng Văn Xuân",
+        "2727272727272": "Mai Thị Yến",
+        "2828282828282": "Đinh Văn An",
+        "2929292929292": "Hà Thị Bông",
+        "3030303030303": "Nguyễn Văn Cần",
+        "3131313131313": "Phan Thị Dịu",
+        "3232323232323": "Vương Văn Em",
+        "3333333333333": "Lưu Thị Phước"
+    },
+    "HDBank": {
+        "1515151515151": "Trịnh Văn Quốc",
+        "1616161616161": "Đào Thị Sáu",
+        "1717171717171": "Ngô Văn Tây",
+        "1818181818181": "Bùi Thị Út",
+        "1919191919191": "Vũ Văn Vẹn",
+        "2020202020202": "Trương Thị Xuân",
+        "2121212121212": "Cao Văn Yên",
+        "2222222222222": "Lý Thị Hồng",
+        "2323232323232": "Đặng Văn Nghĩa",
+        "2424242424242": "Mai Thị Phú",
+        "2525252525252": "Đinh Văn Quảng",
+        "2626262626262": "Hà Thị Sen",
+        "2727272727272": "Nguyễn Văn Tùng",
+        "2828282828282": "Phan Thị Uyển",
+        "2929292929292": "Vương Văn Vinh",
+        "3030303030303": "Lưu Thị Xiêm",
+        "3131313131313": "Trịnh Văn Điền",
+        "3232323232323": "Đào Thị Hằng",
+        "3333333333334": "Ngô Văn Kiên",
+        "3434343434343": "Bùi Thị Liên"
+    },
+    "Eximbank": {
+        "1616161616161": "Đỗ Văn Thái",
+        "1717171717171": "Ngô Thị Trang",
+        "1818181818181": "Bùi Văn Tuệ",
+        "1919191919191": "Vũ Thị Quỳnh",
+        "2020202020202": "Trương Văn Phúc",
+        "2121212121212": "Cao Thị Lý",
+        "2222222222222": "Lý Văn Kiên",
+        "2323232323232": "Đặng Thị Mỹ",
+        "2424242424242": "Mai Văn Năng",
+        "2525252525252": "Đinh Thị Oanh",
+        "2626262626262": "Hà Văn Phước",
+        "2727272727272": "Nguyễn Thị Quyên",
+        "2828282828282": "Phan Văn Sỹ",
+        "2929292929292": "Vương Thị Thu",
+        "3030303030303": "Lưu Văn Toàn",
+        "3131313131313": "Trịnh Thị Út",
+        "3232323232323": "Đào Văn Vũ",
+        "3333333333334": "Ngô Thị Xuân",
+        "3434343434344": "Bùi Văn Yên",
+        "3535353535353": "Vũ Thị Đào"
+    },
+    "MSB": {
+        "1717171717171": "Lê Văn Hòa",
+        "1818181818181": "Hoàng Thị Nương",
+        "1919191919191": "Đỗ Văn Phụng",
+        "2020202020202": "Ngô Thị Sương",
+        "2121212121212": "Bùi Văn Tú",
+        "2222222222222": "Vũ Thị Vân",
+        "2323232323232": "Trương Văn Hoàng",
+        "2424242424242": "Cao Thị Ngọc",
+        "2525252525252": "Lý Văn Quốc",
+        "2626262626262": "Đặng Thị Rạng",
+        "2727272727272": "Mai Văn Sơn",
+        "2828282828282": "Đinh Thị Trinh",
+        "2929292929292": "Hà Văn Uyên",
+        "3030303030303": "Nguyễn Văn Vương",
+        "3131313131313": "Phan Thị Xuyến",
+        "3232323232323": "Vương Văn Yên",
+        "3333333333334": "Lưu Thị Ân",
+        "3434343434344": "Trịnh Văn Bắc",
+        "3535353535354": "Đào Thị Cẩm",
+        "3636363636363": "Ngô Văn Định"
+    },
+    "SeABank": {
+        "1818181818181": "Trần Văn Nhuận",
+        "1919191919191": "Lê Thị Phước",
+        "2020202020202": "Hoàng Văn Quý",
+        "2121212121212": "Đỗ Thị Sang",
+        "2222222222222": "Ngô Văn Tín",
+        "2323232323232": "Bùi Thị Uyên",
+        "2424242424242": "Vũ Văn Vị",
+        "2525252525252": "Trương Thị Xoa",
+        "2626262626262": "Cao Văn Bình",
+        "2727272727272": "Lý Thị Duyên",
+        "2828282828282": "Đặng Văn Phúc",
+        "2929292929292": "Mai Thị Hằng",
+        "3030303030303": "Đinh Văn Khoa",
+        "3131313131313": "Hà Thị Lan",
+        "3232323232323": "Nguyễn Văn Minh",
+        "3333333333334": "Phan Thị Nguyệt",
+        "3434343434344": "Vương Văn Phong",
+        "3535353535354": "Lưu Thị Quỳnh",
+        "3636363636364": "Trịnh Văn Sơn",
+        "3737373737373": "Đào Thị Tâm"
+    },
+    "OCB": {
+        "1919191919191": "Phạm Văn Tường",
+        "2020202020202": "Nguyễn Thị Huyền",
+        "2121212121212": "Trần Văn Bảo",
+        "2222222222222": "Lê Thị Dịu",
+        "2323232323232": "Hoàng Văn Hải",
+        "2424242424242": "Đỗ Thị Khuê",
+        "2525252525252": "Ngô Văn Lợi",
+        "2626262626262": "Bùi Thị Mơ",
+        "2727272727272": "Vũ Văn Ninh",
+        "2828282828282": "Trương Thị Phụng",
+        "2929292929292": "Cao Văn Quyền",
+        "3030303030303": "Lý Thị Sinh",
+        "3131313131313": "Đặng Văn Thiện",
+        "3232323232323": "Mai Thị Uyên",
+        "3333333333334": "Đinh Văn Vĩnh",
+        "3434343434344": "Hà Thị Xuyến",
+        "3535353535354": "Nguyễn Văn Đức",
+        "3636363636364": "Phan Thị Hạnh",
+        "3737373737374": "Vương Văn Khang",
+        "3838383838383": "Lưu Thị Loan"
+    },
+    "VIB": {
+        "2020202020202": "Lý Văn Phát",
+        "2121212121212": "Đặng Thị Quyên",
+        "2222222222222": "Mai Văn Sáng",
+        "2323232323232": "Đinh Thị Thảo",
+        "2424242424242": "Hà Văn Trường",
+        "2525252525252": "Nguyễn Thị Vỹ",
+        "2626262626262": "Phan Văn Xương",
+        "2727272727272": "Vương Thị Yên",
+        "2828282828282": "Lưu Văn Điền",
+        "2929292929292": "Trịnh Thị Hồng",
+        "3030303030303": "Đào Văn Khải",
+        "3131313131313": "Ngô Thị Lanh",
+        "3232323232323": "Bùi Văn Mạnh",
+        "3333333333334": "Vũ Thị Ngọc",
+        "3434343434344": "Trương Văn Phúc",
+        "3535353535354": "Cao Thị Quỳnh",
+        "3636363636364": "Lý Văn Sơn",
+        "3737373737374": "Đặng Thị Thơm",
+        "3838383838384": "Mai Văn Uy",
+        "3939393939393": "Đinh Thị Vui"
+    },
+    "NamABank": {
+        "2121212121212": "Trần Văn Anh",
+        "2222222222222": "Lê Thị Bảo",
+        "2323232323232": "Hoàng Văn Công",
+        "2424242424242": "Đỗ Thị Dần",
+        "2525252525252": "Ngô Văn Độ",
+        "2626262626262": "Bùi Thị Hương",
+        "2727272727272": "Vũ Văn Khánh",
+        "2828282828282": "Trương Thị Linh",
+        "2929292929292": "Cao Văn Minh",
+        "3030303030303": "Lý Thị Nụ",
+        "3131313131313": "Đặng Văn Phúc",
+        "3232323232323": "Mai Thị Quang",
+        "3333333333334": "Đinh Văn Sỹ",
+        "3434343434344": "Hà Thị Tâm",
+        "3535353535354": "Nguyễn Văn Thùy",
+        "3636363636364": "Phan Thị Uyên",
+        "3737373737374": "Vương Văn Vũ",
+        "3838383838384": "Lưu Thị Xuyến",
+        "3939393939394": "Trịnh Văn Đạt",
+        "4040404040404": "Đào Thị Bích"
+    },
+    "BaoVietBank": {
+        "2222222222222": "Ngô Văn Học",
+        "2323232323232": "Bùi Thị Kiều",
+        "2424242424242": "Vũ Văn Lâm",
+        "2525252525252": "Trương Thị Mỹ",
+        "2626262626262": "Cao Văn Nghĩa",
+        "2727272727272": "Lý Thị Oanh",
+        "2828282828282": "Đặng Văn Phú",
+        "2929292929292": "Mai Thị Quế",
+        "3030303030303": "Đinh Văn Rạng",
+        "3131313131313": "Hà Thị Sen",
+        "3232323232323": "Nguyễn Văn Tứ",
+        "3333333333334": "Phan Thị Uyên",
+        "3434343434344": "Vương Văn Việt",
+        "3535353535354": "Lưu Thị Xinh",
+        "3636363636364": "Trịnh Văn Được",
+        "3737373737374": "Đào Thị Hạnh",
+        "3838383838384": "Ngô Văn Kiên",
+        "3939393939394": "Bùi Thị Loan",
+        "4040404040405": "Vũ Văn Mạnh",
+        "4141414141414": "Trương Thị Nhung"
+    },
+    "PVComBank": {
+        "2323232323232": "Lê Văn Phước",
+        "2424242424242": "Hoàng Thị Sương",
+        "2525252525252": "Đỗ Văn Tài",
+        "2626262626262": "Ngô Thị Thu",
+        "2727272727272": "Bùi Văn Trung",
+        "2828282828282": "Vũ Thị Vân",
+        "2929292929292": "Trương Văn Vinh",
+        "3030303030303": "Cao Thị Xuân",
+        "3131313131313": "Lý Văn Yên",
+        "3232323232323": "Đặng Thị Ánh",
+        "3333333333334": "Mai Văn Bình",
+        "3434343434344": "Đinh Thị Cúc",
+        "3535353535354": "Hà Văn Đức",
+        "3636363636364": "Nguyễn Thị Hoa",
+        "3737373737374": "Phan Văn Khánh",
+        "3838383838384": "Vương Thị Lan",
+        "3939393939394": "Lưu Văn Nam",
+        "4040404040405": "Trịnh Thị Oanh",
+        "4141414141415": "Đào Văn Phong",
+        "4242424242424": "Ngô Thị Quỳnh"
+    },
+    "NCB": {
+        "2424242424242": "Trần Văn Sơn",
+        "2525252525252": "Lê Thị Thảo",
+        "2626262626262": "Hoàng Văn Tú",
+        "2727272727272": "Đỗ Thị Vân",
+        "2828282828282": "Ngô Văn Xuyến",
+        "2929292929292": "Bùi Thị Yến",
+        "3030303030303": "Vũ Văn Đàn",
+        "3131313131313": "Trương Thị Hà",
+        "3232323232323": "Cao Văn Khoa",
+        "3333333333334": "Lý Thị Ngân",
+        "3434343434344": "Đặng Văn Phước",
+        "3535353535354": "Mai Thị Quyên",
+        "3636363636364": "Đinh Văn Sỹ",
+        "3737373737374": "Hà Thị Tuyết",
+        "3838383838384": "Nguyễn Văn Uyên",
+        "3939393939394": "Phan Thị Vui",
+        "4040404040405": "Vương Văn Xuân",
+        "4141414141415": "Lưu Thị Yên",
+        "4242424242425": "Trịnh Văn Điệp",
+        "4343434343434": "Đào Thị Hồng"
+    },
+    "SaigonBank": {
+        "2525252525252": "Phạm Văn Bảy",
+        "2626262626262": "Nguyễn Thị Cảnh",
+        "2727272727272": "Trần Văn Dũng",
+        "2828282828282": "Lê Thị Em",
+        "2929292929292": "Hoàng Văn Phúc",
+        "3030303030303": "Đỗ Thị Hạnh",
+        "3131313131313": "Ngô Văn Khải",
+        "3232323232323": "Bùi Thị Lan",
+        "3333333333334": "Vũ Văn Mạnh",
+        "3434343434344": "Trương Thị Ngọc",
+        "3535353535354": "Cao Văn Phụng",
+        "3636363636364": "Lý Thị Quang",
+        "3737373737374": "Đặng Văn Sơn",
+        "3838383838384": "Mai Thị Thơm",
+        "3939393939394": "Đinh Văn Uy",
+        "4040404040405": "Hà Thị Vân",
+        "4141414141415": "Nguyễn Văn Xuân",
+        "4242424242425": "Phan Thị Yến",
+        "4343434343435": "Vương Văn Đạt",
+        "4444444444444": "Lưu Thị Bích"
+    },
+    "VietBank": {
+        "2626262626262": "Trịnh Văn Cường",
+        "2727272727272": "Đào Thị Dung",
+        "2828282828282": "Ngô Văn Hùng",
+        "2929292929292": "Bùi Thị Kiều",
+        "3030303030303": "Vũ Văn Lâm",
+        "3131313131313": "Trương Thị Mỹ",
+        "3232323232323": "Cao Văn Ninh",
+        "3333333333334": "Lý Thị Oanh",
+        "3434343434344": "Đặng Văn Phú",
+        "3535353535354": "Mai Thị Quế",
+        "3636363636364": "Đinh Văn Rạng",
+        "3737373737374": "Hà Thị Sen",
+        "3838383838384": "Nguyễn Văn Tứ",
+        "3939393939394": "Phan Thị Uyên",
+        "4040404040405": "Vương Văn Việt",
+        "4141414141415": "Lưu Thị Xinh",
+        "4242424242425": "Trịnh Văn Được",
+        "4343434343435": "Đào Thị Hạnh",
+        "4444444444445": "Ngô Văn Kiên",
+        "4545454545454": "Bùi Thị Loan"
+    },
+    "GPBank": {
+        "2727272727272": "Lê Văn Phượng",
+        "2828282828282": "Hoàng Thị Quyên",
+        "2929292929292": "Đỗ Văn Sang",
+        "3030303030303": "Ngô Thị Thúy",
+        "3131313131313": "Bùi Văn Tuấn",
+        "3232323232323": "Vũ Thị Út",
+        "3333333333334": "Trương Văn Vỹ",
+        "3434343434344": "Cao Thị Xuân",
+        "3535353535354": "Lý Văn Yên",
+        "3636363636364": "Đặng Thị Ánh",
+        "3737373737374": "Mai Văn Bình",
+        "3838383838384": "Đinh Thị Cúc",
+        "3939393939394": "Hà Văn Đức",
+        "4040404040405": "Nguyễn Thị Hoa",
+        "4141414141415": "Phan Văn Khánh",
+        "4242424242425": "Vương Thị Lan",
+        "4343434343435": "Lưu Văn Nam",
+        "4444444444445": "Trịnh Thị Oanh",
+        "4545454545455": "Đào Văn Phong",
+        "4646464646464": "Ngô Thị Quỳnh"
+    },
+    "OceanBank": {
+        "2828282828282": "Trần Văn Sỹ",
+        "2929292929292": "Lê Thị Trang",
+        "3030303030303": "Hoàng Văn Tùng",
+        "3131313131313": "Đỗ Thị Vân",
+        "3232323232323": "Ngô Văn Xuyến",
+        "3333333333334": "Bùi Thị Yến",
+        "3434343434344": "Vũ Văn Đàn",
+        "3535353535354": "Trương Thị Hà",
+        "3636363636364": "Cao Văn Khoa",
+        "3737373737374": "Lý Thị Ngân",
+        "3838383838384": "Đặng Văn Phước",
+        "3939393939394": "Mai Thị Quyên",
+        "4040404040405": "Đinh Văn Sỹ",
+        "4141414141415": "Hà Thị Tuyết",
+        "4242424242425": "Nguyễn Văn Uyên",
+        "4343434343435": "Phan Thị Vui",
+        "4444444444445": "Vương Văn Xuân",
+        "4545454545455": "Lưu Thị Yên",
+        "4646464646465": "Trịnh Văn Điệp",
+        "4747474747474": "Đào Thị Hồng"
+    },
+    "DongABank": {
+        "2929292929292": "Phạm Văn Bình",
+        "3030303030303": "Nguyễn Thị Cúc",
+        "3131313131313": "Trần Văn Đạt",
+        "3232323232323": "Lê Thị Hoa",
+        "3333333333334": "Hoàng Văn Kiên",
+        "3434343434344": "Đỗ Thị Lan",
+        "3535353535354": "Ngô Văn Mạnh",
+        "3636363636364": "Bùi Thị Ngọc",
+        "3737373737374": "Vũ Văn Phong",
+        "3838383838384": "Trương Thị Quỳnh",
+        "3939393939394": "Cao Văn Sơn",
+        "4040404040405": "Lý Thị Thảo",
+        "4141414141415": "Đặng Văn Trung",
+        "4242424242425": "Mai Thị Vân",
+        "4343434343435": "Đinh Văn Vinh",
+        "4444444444445": "Hà Thị Xuân",
+        "4545454545455": "Nguyễn Văn Yên",
+        "4646464646465": "Phan Thị Ánh",
+        "4747474747475": "Vương Văn Bảo",
+        "4848484848484": "Lưu Thị Cẩm"
+    },
+    "KienLongBank": {
+        "3030303030303": "Trịnh Văn Đức",
+        "3131313131313": "Đào Thị Hương",
+        "3232323232323": "Ngô Văn Khánh",
+        "3333333333334": "Bùi Thị Linh",
+        "3434343434344": "Vũ Văn Nam",
+        "3535353535354": "Trương Thị Oanh",
+        "3636363636364": "Cao Văn Phúc",
+        "3737373737374": "Lý Thị Quyên",
+        "3838383838384": "Đặng Văn Sơn",
+        "3939393939394": "Mai Thị Thùy",
+        "4040404040405": "Đinh Văn Uyên",
+        "4141414141415": "Hà Thị Vân",
+        "4242424242425": "Nguyễn Văn Vũ",
+        "4343434343435": "Phan Thị Xuyến",
+        "4444444444445": "Vương Văn Yên",
+        "4545454545455": "Lưu Thị Ánh",
+        "4646464646465": "Trịnh Văn Bình",
+        "4747474747475": "Đào Thị Cúc",
+        "4848484848485": "Ngô Văn Điệp",
+        "4949494949494": "Bùi Thị Hạnh"
+    },
+    "BacABank": {
+        "3131313131313": "Lê Văn Hòa",
+        "3232323232323": "Hoàng Thị Hồng",
+        "3333333333334": "Đỗ Văn Khải",
+        "3434343434344": "Ngô Thị Lan",
+        "3535353535354": "Bùi Văn Minh",
+        "3636363636364": "Vũ Thị Nguyệt",
+        "3737373737374": "Trương Văn Phước",
+        "3838383838384": "Cao Thị Quang",
+        "3939393939394": "Lý Văn Sơn",
+        "4040404040405": "Đặng Thị Thảo",
+        "4141414141415": "Mai Văn Trung",
+        "4242424242425": "Đinh Thị Vân",
+        "4343434343435": "Hà Văn Vinh",
+        "4444444444445": "Nguyễn Thị Xuân",
+        "4545454545455": "Phan Văn Yên",
+        "4646464646465": "Vương Thị Ánh",
+        "4747474747475": "Lưu Văn Bảo",
+        "4848484848485": "Trịnh Thị Cẩm",
+        "4949494949495": "Đào Văn Đức",
+        "5050505050505": "Ngô Thị Hương"
+    },
+    "ABBank": {
+        "3232323232323": "Trần Văn Huy",
+        "3333333333334": "Lê Thị Kim",
+        "3434343434344": "Hoàng Văn Long",
+        "3535353535354": "Đỗ Thị Mai",
+        "3636363636364": "Ngô Văn Nghĩa",
+        "3737373737374": "Bùi Thị Phương",
+        "3838383838384": "Vũ Văn Quân",
+        "3939393939394": "Trương Thị Sen",
+        "4040404040405": "Cao Văn Tài",
+        "4141414141415": "Lý Thị Thúy",
+        "4242424242425": "Đặng Văn Trí",
+        "4343434343435": "Mai Thị Uyên",
+        "4444444444445": "Đinh Văn Vỹ",
+        "4545454545455": "Hà Thị Xuân",
+        "4646464646465": "Nguyễn Văn Yên",
+        "4747474747475": "Phan Thị Ái",
+        "4848484848485": "Vương Văn Bảo",
+        "4949494949495": "Lưu Thị Cúc",
+        "5050505050506": "Trịnh Văn Điền",
+        "5151515151515": "Đào Thị Hạnh"
+    }
+};
+
+// ================== LOGGING ==================
+function log(msg) {
+    const logBox = document.getElementById('logBox');
+    const time = new Date().toLocaleTimeString('vi-VN');
+    logBox.textContent += `[${time}] ${msg}\n`;
+    logBox.scrollTop = logBox.scrollHeight;
+}
+
+// ================== TRA CỨU TÊN ==================
+function lookupName(type) {
+    const bankSelect = type === 'from' ? document.getElementById('bankFrom') : document.getElementById('bankTo');
+    const accInput = type === 'from' ? document.getElementById('accFrom') : document.getElementById('accTo');
+    const nameInput = type === 'from' ? document.getElementById('nameFrom') : document.getElementById('nameTo');
+    const bank = bankSelect.value;
+    const acc = accInput.value.trim();
+    if (!acc) {
+        nameInput.value = '';
+        log('⚠️ Vui lòng nhập số tài khoản trước');
+        return;
+    }
+    const bankObj = bankData[bank];
+    if (!bankObj) {
+        nameInput.value = '';
+        log(`⚠️ Không có dữ liệu cho ngân hàng ${bank}`);
+        return;
+    }
+    const found = bankObj[acc];
+    if (found) {
+        nameInput.value = found;
+        log(`✅ Tìm thấy: ${found} - ${bank}`);
+    } else {
+        nameInput.value = '';
+        log(`❌ Không tìm thấy tên cho số ${acc} tại ${bank}`);
+    }
+}
+
+// ================== TẠO HÓA ĐƠN ==================
+function generateBill() {
+    const accFrom = document.getElementById('accFrom').value.trim();
+    const nameFrom = document.getElementById('nameFrom').value.trim() || 'Không xác định';
+    const bankFrom = document.getElementById('bankFrom').value;
+    const accTo = document.getElementById('accTo').value.trim();
+    const nameTo = document.getElementById('nameTo').value.trim() || 'Không xác định';
+    const bankTo = document.getElementById('bankTo').value;
+    const amount = document.getElementById('amount').value.replace(/,/g, '') || '0';
+    const content = document.getElementById('content').value.trim() || 'Chuyển tiền';
+    let dateTime = document.getElementById('dateTime').value;
+    if (!dateTime) {
+        const now = new Date();
+        dateTime = now.toISOString().slice(0,16);
+    }
+    const dateObj = new Date(dateTime);
+    const dateStr = dateObj.toLocaleDateString('vi-VN') + ' ' + dateObj.toLocaleTimeString('vi-VN');
+
+    // Mã giao dịch
+    const bankCode = bankFrom.substring(0,3).toUpperCase();
+    const dateCode = dateObj.toISOString().slice(0,10).replace(/-/g,'');
+    const randomCode = Math.floor(Math.random() * 1000000).toString().padStart(6,'0');
+    const transId = bankCode + dateCode + randomCode;
+
+    // Chữ ký số giả
+    const hash = Array.from({length:32}, () => Math.floor(Math.random()*16).toString(16).toUpperCase()).join('');
+
+    // Định dạng tiền
+    const formattedAmount = Number(amount).toLocaleString('vi-VN') + ' VND';
+
+    // Hiển thị bill
+    document.getElementById('bankNameDisplay').textContent = bankFrom;
+    const details = `
+        <div class="bill-row"><span class="bill-label">Mã giao dịch:</span><span class="bill-value">${transId}</span></div>
+        <div class="bill-row"><span class="bill-label">Ngày giờ:</span><span class="bill-value">${dateStr}</span></div>
+        <div class="bill-row"><span class="bill-label">Người chuyển:</span><span class="bill-value">${nameFrom}</span></div>
+        <div class="bill-row"><span class="bill-label">Số TK chuyển:</span><span class="bill-value">${accFrom || 'Không có'}</span></div>
+        <div class="bill-row"><span class="bill-label">Ngân hàng chuyển:</span><span class="bill-value">${bankFrom}</span></div>
+        <div class="bill-row"><span class="bill-label">Người nhận:</span><span class="bill-value">${nameTo}</span></div>
+        <div class="bill-row"><span class="bill-label">Số TK nhận:</span><span class="bill-value">${accTo || 'Không có'}</span></div>
+        <div class="bill-row"><span class="bill-label">Ngân hàng nhận:</span><span class="bill-value">${bankTo}</span></div>
+        <div class="bill-row"><span class="bill-label">Số tiền:</span><span class="bill-value" style="font-weight:bold;color:#d73a49;">${formattedAmount}</span></div>
+        <div class="bill-row"><span class="bill-label">Nội dung:</span><span class="bill-value">${content}</span></div>
+        <div class="bill-row"><span class="bill-label">Trạng thái:</span><span class="bill-value" style="color:#2ea043;">✅ Thành công</span></div>
+    `;
+    document.getElementById('billDetails').innerHTML = details;
+    document.getElementById('signatureHash').textContent = hash;
+    document.getElementById('billContainer').style.display = 'block';
+    log(`📄 Đã tạo bill: ${transId} - ${formattedAmount}`);
+    window.scrollTo({top: document.getElementById('billContainer').offsetTop - 20, behavior: 'smooth'});
+}
+
+// ================== XUẤT PDF ==================
+function exportPDF() {
+    const element = document.getElementById('billContent');
+    html2canvas(element, { scale: 2, backgroundColor: '#ffffff' }).then(canvas => {
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+        pdf.save('HoaDon_NganHang_' + new Date().toISOString().slice(0,10) + '.pdf');
+        log('📥 Đã xuất PDF thành công');
+    }).catch(err => {
+        log('❌ Lỗi xuất PDF: ' + err.message);
+    });
+}
+
+// ================== XÓA FORM ==================
+function clearForm() {
+    document.getElementById('accFrom').value = '';
+    document.getElementById('nameFrom').value = '';
+    document.getElementById('accTo').value = '';
+    document.getElementById('nameTo').value = '';
+    document.getElementById('amount').value = '500000';
+    document.getElementById('content').value = 'Chuyển tiền thanh toán đơn hàng';
+    document.getElementById('dateTime').value = '';
+    document.getElementById('billContainer').style.display = 'none';
+    log('🗑 Đã xóa form');
+}
+
+// ================== KHỞI TẠO ==================
+window.onload = function() {
+    const now = new Date();
+    const local = now.toISOString().slice(0,16);
+    document.getElementById('dateTime').value = local;
+    log('🚀 Hệ thống sẵn sàng. Dữ liệu mẫu 200+ tài khoản.');
+};
+</script>
+</body>
+</html>
